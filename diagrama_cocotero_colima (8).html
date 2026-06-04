@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Red Conceptual: Prácticas Agroecológicas del Cocotero y Seguridad Alimentaria – Colima, México</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600&family=Fira+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0b1a0e;
+    --bg2: #0f2214;
+    --center: #c8e86d;
+    --c1: #4ade80;   /* biofísico */
+    --c2: #fb923c;   /* sociocultural */
+    --c3: #facc15;   /* mercado */
+    --c4: #60a5fa;   /* política */
+    --c5: #e879f9;   /* tecnología */
+    --seg: #f87171;  /* seguridad alimentaria */
+    --tape: #94a3b8; /* TAPE/Etnografía */
+    --text: #e8f5e9;
+    --dim: #8aad92;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  header {
+    text-align: center;
+    padding: 2.5rem 2rem 1.5rem;
+    border-bottom: 1px solid #1e3a22;
+    background: linear-gradient(180deg, #071209 0%, var(--bg) 100%);
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.7rem);
+    font-weight: 900;
+    color: var(--center);
+    line-height: 1.25;
+    max-width: 900px;
+    margin: 0 auto 0.5rem;
+    letter-spacing: 0.01em;
+  }
+
+  header p {
+    font-size: 0.85rem;
+    color: var(--dim);
+    font-family: 'Fira Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── LEGEND ───────────────────────── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem 1.4rem;
+    padding: 1rem 2rem;
+    border-bottom: 1px solid #1e3a22;
+  }
+
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    opacity: 0.85;
+    transition: opacity 0.2s;
+  }
+  .leg-item:hover { opacity: 1; }
+  .leg-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── CANVAS AREA ─────────────────── */
+  #canvas-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 1300px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+
+  svg#net {
+    width: 100%;
+    height: 700px;
+    display: block;
+  }
+
+  /* ── TOOLTIP ─────────────────────── */
+  #tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: #0c1e0f;
+    border: 1px solid #2d5c35;
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    max-width: 320px;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.15s;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+  }
+  #tooltip.show { opacity: 1; }
+  #tooltip strong { font-size: 0.85rem; display: block; margin-bottom: 0.3rem; }
+  #tooltip cite { font-style: italic; color: #94a3b8; font-size: 0.72rem; display: block; margin-top: 0.4rem; }
+
+  /* ── NODE BASE ───────────────────── */
+  .node-circle {
+    cursor: pointer;
+    transition: filter 0.2s;
+  }
+  .node-circle:hover { filter: brightness(1.35) drop-shadow(0 0 12px currentColor); }
+
+  .node-label {
+    pointer-events: none;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    dominant-baseline: central;
+    text-anchor: middle;
+    fill: #fff;
+    font-size: 8.5px;
+  }
+  .node-label.small { font-size: 7.5px; font-weight: 400; fill: #cde8d3; }
+
+  .edge { stroke-width: 1.2; fill: none; opacity: 0.35; }
+  .edge-strong { stroke-width: 2; opacity: 0.6; }
+  .edge-problem { stroke: #f87171; stroke-dasharray: 5 3; }
+
+  /* ── REFERENCES SECTION ──────────── */
+  .references {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: var(--bg2);
+    border-radius: 12px;
+    border: 1px solid #1e3a22;
+  }
+  .references h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--center);
+    margin-bottom: 1.2rem;
+    border-bottom: 1px solid #2a4a2e;
+    padding-bottom: 0.6rem;
+  }
+  .references p {
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: #b8d4bc;
+    margin-bottom: 0.8rem;
+    padding-left: 1.5rem;
+    text-indent: -1.5rem;
+  }
+  .references p strong { color: var(--center); font-style: normal; }
+
+  /* ── SCI-DRAW PROMPT BOX ─────────── */
+  .prompt-box {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 1.5rem 2rem;
+    background: #0a1a1f;
+    border-radius: 12px;
+    border: 1px solid #1e3a4a;
+  }
+  .prompt-box h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: #60a5fa;
+    margin-bottom: 1rem;
+  }
+  .prompt-box pre {
+    font-family: 'Fira Mono', monospace;
+    font-size: 0.75rem;
+    line-height: 1.65;
+    color: #cce4ff;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 0.72rem;
+    color: #3a5c3f;
+    font-family: 'Fira Mono', monospace;
+    border-top: 1px solid #1a3020;
+    margin-top: 1rem;
+  }
+
+  .section-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 9px;
+    fill: #6b9e72;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Prácticas Agroecológicas del Cocotero (<em>Cocos nucifera</em> L.)<br>y su Relación con la Seguridad Alimentaria</h1>
+  <p>Estudio Multicéntrico · Colima, México · Red Conceptual de Pensamiento Sistémico · Método: Etnografía + TAPE-FAO</p>
+</header>
+
+<div class="legend">
+  <div class="leg-item"><div class="leg-dot" style="background:#c8e86d"></div>Nodo Central</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#f87171"></div>Seguridad Alimentaria</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#4ade80"></div>1. Biofísico y Ambiental</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#fb923c"></div>2. Sociocultural y Demográfico</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#facc15"></div>3. Mercado y Economía</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#60a5fa"></div>4. Política e Instituciones</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#e879f9"></div>5. Tecnología e Innovación</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#94a3b8"></div>Métodos: Etnografía / TAPE</div>
+  <div class="leg-item" style="font-size:0.7rem;color:#94a3b8">— — Problemática / Amenaza</div>
+</div>
+
+<div id="canvas-wrap">
+<svg id="net" viewBox="0 0 1300 700">
+
+  <!-- Defs: gradients, markers -->
+  <defs>
+    <radialGradient id="gCenter" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d4f060"/>
+      <stop offset="100%" stop-color="#7db823"/>
+    </radialGradient>
+    <radialGradient id="gBio" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6ee7a0"/>
+      <stop offset="100%" stop-color="#16a34a"/>
+    </radialGradient>
+    <radialGradient id="gSoc" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fdb77a"/>
+      <stop offset="100%" stop-color="#ea6e0a"/>
+    </radialGradient>
+    <radialGradient id="gMer" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </radialGradient>
+    <radialGradient id="gPol" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#93c5fd"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </radialGradient>
+    <radialGradient id="gTec" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f0abfc"/>
+      <stop offset="100%" stop-color="#a21caf"/>
+    </radialGradient>
+    <radialGradient id="gSeg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fca5a5"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </radialGradient>
+    <radialGradient id="gMet" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </radialGradient>
+    <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L6,3 z" fill="#4ade8066"/>
+    </marker>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background rings (decorative) -->
+  <circle cx="650" cy="350" r="280" fill="none" stroke="#1a3a1e" stroke-width="1" stroke-dasharray="4 8"/>
+  <circle cx="650" cy="350" r="190" fill="none" stroke="#1e4024" stroke-width="0.8" stroke-dasharray="2 6"/>
+
+  <!-- ═══ EDGES (rendered behind nodes) ═══ -->
+
+  <!-- Center → Seg Alimentaria -->
+  <line class="edge edge-strong" x1="650" y1="350" x2="650" y2="130" stroke="#f87171"/>
+  <!-- Center → 5 dimension hubs -->
+  <line class="edge edge-strong" x1="650" y1="350" x2="200" y2="200" stroke="#4ade80"/>
+  <line class="edge edge-strong" x1="650" y1="350" x2="200" y2="500" stroke="#fb923c"/>
+  <line class="edge edge-strong" x1="650" y1="350" x2="1100" y2="200" stroke="#60a5fa"/>
+  <line class="edge edge-strong" x1="650" y1="350" x2="1100" y2="500" stroke="#facc15"/>
+  <line class="edge edge-strong" x1="650" y1="350" x2="650" y2="560" stroke="#e879f9"/>
+
+  <!-- Center → Method nodes -->
+  <line class="edge" x1="650" y1="350" x2="440" y2="340" stroke="#94a3b8"/>
+  <line class="edge" x1="650" y1="350" x2="862" y2="340" stroke="#94a3b8"/>
+
+  <!-- BIO sub-nodes -->
+  <line class="edge" x1="200" y1="200" x2="80" y2="90" stroke="#4ade80"/>
+  <line class="edge" x1="200" y1="200" x2="70" y2="200" stroke="#4ade80"/>
+  <line class="edge" x1="200" y1="200" x2="105" y2="310" stroke="#4ade80"/>
+  <line class="edge" x1="200" y1="200" x2="285" y2="95" stroke="#4ade80"/>
+  <line class="edge edge-problem" x1="200" y1="200" x2="195" y2="72" stroke="#f87171"/>
+
+  <!-- SOC sub-nodes -->
+  <line class="edge" x1="200" y1="500" x2="65" y2="440" stroke="#fb923c"/>
+  <line class="edge" x1="200" y1="500" x2="60" y2="575" stroke="#fb923c"/>
+  <line class="edge" x1="200" y1="500" x2="175" y2="610" stroke="#fb923c"/>
+  <line class="edge" x1="200" y1="500" x2="310" y2="615" stroke="#fb923c"/>
+  <line class="edge edge-problem" x1="200" y1="500" x2="270" y2="455" stroke="#f87171"/>
+
+  <!-- POLÍTICA sub-nodes -->
+  <line class="edge" x1="1100" y1="200" x2="1220" y2="90" stroke="#60a5fa"/>
+  <line class="edge" x1="1100" y1="200" x2="1230" y2="200" stroke="#60a5fa"/>
+  <line class="edge" x1="1100" y1="200" x2="1195" y2="305" stroke="#60a5fa"/>
+  <line class="edge" x1="1100" y1="200" x2="1010" y2="95" stroke="#60a5fa"/>
+  <line class="edge edge-problem" x1="1100" y1="200" x2="1105" y2="68" stroke="#f87171"/>
+
+  <!-- MERCADO sub-nodes -->
+  <line class="edge" x1="1100" y1="500" x2="1225" y2="440" stroke="#facc15"/>
+  <line class="edge" x1="1100" y1="500" x2="1225" y2="560" stroke="#facc15"/>
+  <line class="edge" x1="1100" y1="500" x2="1120" y2="620" stroke="#facc15"/>
+  <line class="edge" x1="1100" y1="500" x2="990" y2="615" stroke="#facc15"/>
+  <line class="edge edge-problem" x1="1100" y1="500" x2="1050" y2="435" stroke="#f87171"/>
+
+  <!-- TEC sub-nodes -->
+  <line class="edge" x1="650" y1="560" x2="510" y2="645" stroke="#e879f9"/>
+  <line class="edge" x1="650" y1="560" x2="650" y2="660" stroke="#e879f9"/>
+  <line class="edge" x1="650" y1="560" x2="795" y2="645" stroke="#e879f9"/>
+  <line class="edge" x1="650" y1="560" x2="870" y2="590" stroke="#e879f9"/>
+
+  <!-- Cross-component connections (systemic links) -->
+  <line class="edge" x1="200" y1="200" x2="200" y2="500" stroke="#94a3b8" stroke-dasharray="3 5"/>
+  <line class="edge" x1="200" y1="200" x2="650" y2="560" stroke="#94a3b8" stroke-dasharray="3 5"/>
+  <line class="edge" x1="1100" y1="200" x2="1100" y2="500" stroke="#94a3b8" stroke-dasharray="3 5"/>
+  <line class="edge" x1="200" y1="500" x2="650" y2="560" stroke="#94a3b8" stroke-dasharray="3 5"/>
+  <line class="edge" x1="1100" y1="500" x2="650" y2="560" stroke="#94a3b8" stroke-dasharray="3 5"/>
+  <line class="edge" x1="200" y1="200" x2="1100" y2="200" stroke="#94a3b8" stroke-dasharray="2 8" opacity="0.2"/>
+  <line class="edge" x1="200" y1="500" x2="1100" y2="500" stroke="#94a3b8" stroke-dasharray="2 8" opacity="0.2"/>
+
+  <!-- ═══ NODES ═══ -->
+
+  <!-- CENTER: Prácticas Agroecológicas Cocotero -->
+  <circle cx="650" cy="350" r="60" fill="url(#gCenter)" class="node-circle" filter="url(#glow)"
+    data-title="Prácticas Agroecológicas del Cocotero (Cocos nucifera L.)"
+    data-info="Nodo integrador del sistema. Las prácticas agroecológicas del cocotero articulan los cinco componentes del sistema alimentario. Su evaluación se realiza mediante el instrumento TAPE-FAO y la etnografía como método de recolección de datos en un diseño multicéntrico en Colima, México."
+    data-cite="FAO (2021); Altieri & Nicholls (2022); González-Jácome (2022)"
+  />
+  <text x="650" y="344" class="node-label" style="font-size:9.5px;font-weight:700;fill:#0b1a0e">Prácticas</text>
+  <text x="650" y="355" class="node-label" style="font-size:9.5px;font-weight:700;fill:#0b1a0e">Agroecológicas</text>
+  <text x="650" y="366" class="node-label" style="font-size:8px;font-style:italic;fill:#1a3a0e">Cocotero</text>
+
+  <!-- SEGURIDAD ALIMENTARIA -->
+  <circle cx="650" cy="130" r="48" fill="url(#gSeg)" class="node-circle" filter="url(#glow)"
+    data-title="Seguridad Alimentaria"
+    data-info="Dimensión integradora del estudio. Comprende disponibilidad, acceso, utilización y estabilidad de alimentos. Las prácticas agroecológicas del cocotero contribuyen a la seguridad alimentaria local mediante diversificación productiva, ingresos familiares y disponibilidad de alimentos nutritivos."
+    data-cite="FAO, FIDA, OMS, PMA & FIDA (2023); Rosado-May et al. (2025)"
+  />
+  <text x="650" y="124" class="node-label" style="font-size:9px;fill:#fff;font-weight:700">Seguridad</text>
+  <text x="650" y="135" class="node-label" style="font-size:9px;fill:#fff;font-weight:700">Alimentaria</text>
+
+  <!-- ── COMPONENT 1: BIOFÍSICO Y AMBIENTAL ── -->
+  <circle cx="200" cy="200" r="46" fill="url(#gBio)" class="node-circle"
+    data-title="1. Biofísico y Ambiental"
+    data-info="Comprende la salud del suelo, biodiversidad agrícola, recursos hídricos, cambio climático e impacto del picudo negro (Rhynchophorus palmarum) en Colima. Las prácticas agroecológicas fortalecen la resiliencia ecosistémica del agroecosistema cocotero."
+    data-cite="Malhi et al. (2021); Hebbar et al. (2022); Universidad de Colima (2023)"
+  />
+  <text x="200" y="194" class="node-label" style="font-size:8.5px">1. Biofísico</text>
+  <text x="200" y="205" class="node-label" style="font-size:8.5px">y Ambiental</text>
+
+  <!-- BIO sub-nodes -->
+  <circle cx="80" cy="90" r="28" fill="#16a34a88" stroke="#4ade80" stroke-width="1.2" class="node-circle"
+    data-title="Salud del Suelo y Biodiversidad"
+    data-info="La diversificación de cultivos bajo palma de coco reduce la erosión del suelo, mejora la salud del suelo y conserva la biodiversidad. Los sistemas agroforestales con cocotero proveen servicios ecosistémicos superiores a los monocultivos."
+    data-cite="Springer (2024); Panda et al. (2021); Hebbar et al. (2022)"
+  />
+  <text x="80" y="86" class="node-label small">Salud suelo</text>
+  <text x="80" y="96" class="node-label small">Biodiversidad</text>
+
+  <circle cx="70" cy="200" r="26" fill="#16a34a88" stroke="#4ade80" stroke-width="1.2" class="node-circle"
+    data-title="Recursos Hídricos y Riego"
+    data-info="La gestión eficiente del agua es crítica ante el cambio climático. El riego de precisión puede reducir el consumo hídrico 30-50% sin afectar el rendimiento en cultivos frutales tropicales como el cocotero."
+    data-cite="Gorthi et al. (2025); Bandyopadhyay et al. (2021)"
+  />
+  <text x="70" y="196" class="node-label small">Recursos</text>
+  <text x="70" y="206" class="node-label small">Hídricos</text>
+
+  <circle cx="105" cy="310" r="27" fill="#16a34a88" stroke="#4ade80" stroke-width="1.2" class="node-circle"
+    data-title="Cambio Climático y Resiliencia"
+    data-info="El cambio climático amenaza la producción de cocotero mediante aumento de temperaturas, alteración de patrones de lluvia y eventos extremos. Los sistemas agroforestales de cocotero son más resilientes al cambio climático que los monocultivos."
+    data-cite="Malhi et al. (2021); Hebbar et al. (2020); Springer (2024)"
+  />
+  <text x="105" y="306" class="node-label small">Cambio</text>
+  <text x="105" y="316" class="node-label small">Climático</text>
+
+  <circle cx="285" cy="95" r="27" fill="#16a34a88" stroke="#4ade80" stroke-width="1.2" class="node-circle"
+    data-title="Sistemas Agroforestales"
+    data-info="La intercalación de cocoteros con otros cultivos, árboles, ganadería y especias diversifica los ingresos, mejora la disponibilidad alimentaria anual y estabiliza la producción. Genera rendimientos más altos y mayor estabilidad de ingresos que el monocultivo."
+    data-cite="Springer Nature (2024); Soto-Pinto et al. (2022)"
+  />
+  <text x="285" y="91" class="node-label small">Sistemas</text>
+  <text x="285" y="101" class="node-label small">Agroforestales</text>
+
+  <circle cx="195" cy="72" r="25" fill="#b91c1c55" stroke="#f87171" stroke-width="1.2" class="node-circle"
+    data-title="⚠ Picudo Negro – Rhynchophorus palmarum"
+    data-info="PROBLEMÁTICA CRÍTICA en Colima. El picudo negro es la principal plaga que afecta el cocotero en el Pacífico Centro de México, con pérdidas de hasta el 80% de las plantaciones jóvenes de híbridos. Reduce significativamente las hectáreas cultivadas."
+    data-cite="Universidad de Colima (2023); Vasumathy et al. (2024)"
+  />
+  <text x="195" y="68" class="node-label small" style="fill:#fca5a5">⚠ Picudo</text>
+  <text x="195" y="78" class="node-label small" style="fill:#fca5a5">Negro</text>
+
+  <!-- ── COMPONENT 2: SOCIOCULTURAL Y DEMOGRÁFICO ── -->
+  <circle cx="200" cy="500" r="46" fill="url(#gSoc)" class="node-circle"
+    data-title="2. Sociocultural y Demográfico"
+    data-info="Incluye conocimiento tradicional, género, envejecimiento poblacional, identidad cultural con el cocotero en Colima y soberanía alimentaria. La etnografía como método permite capturar saberes locales y dinámicas comunitarias en torno al cultivo."
+    data-cite="González-Jácome (2022); Rosado-May et al. (2025); Guzmán Luna et al. (2022)"
+  />
+  <text x="200" y="494" class="node-label" style="font-size:8px">2. Sociocultural</text>
+  <text x="200" y="506" class="node-label" style="font-size:8px">y Demográfico</text>
+
+  <!-- SOC sub-nodes -->
+  <circle cx="65" cy="440" r="27" fill="#ea6e0a88" stroke="#fb923c" stroke-width="1.2" class="node-circle"
+    data-title="Conocimiento Tradicional / Etnobotánica"
+    data-info="El conocimiento local de los productores cocoteros de Colima constituye un patrimonio biocultural fundamental. La etnografía documenta prácticas ancestrales de manejo del cocotero y su integración en el sistema alimentario familiar."
+    data-cite="González-Jácome (2022); Rosado-May et al. (2025)"
+  />
+  <text x="65" y="436" class="node-label small">Conocimiento</text>
+  <text x="65" y="446" class="node-label small">Tradicional</text>
+
+  <circle cx="60" cy="575" r="26" fill="#ea6e0a88" stroke="#fb923c" stroke-width="1.2" class="node-circle"
+    data-title="Género y Trabajo Familiar"
+    data-info="Las mujeres desempeñan roles clave en la cosecha, procesamiento y comercialización del coco en sistemas de pequeños productores. La organización del trabajo familiar determina la resiliencia del sistema productivo cocotero."
+    data-cite="Conservation Strategy Fund (2024); Guzmán Luna et al. (2022)"
+  />
+  <text x="60" y="571" class="node-label small">Género /</text>
+  <text x="60" y="581" class="node-label small">Trabajo Familiar</text>
+
+  <circle cx="175" cy="612" r="27" fill="#ea6e0a88" stroke="#fb923c" stroke-width="1.2" class="node-circle"
+    data-title="Identidad Cultural y Gastronomía"
+    data-info="El cocotero forma parte de la identidad cultural de Colima. Sus productos (agua, copra, aceite, carne) son base de la gastronomía regional y contribuyen a la diversidad dietética de las comunidades productoras."
+    data-cite="Henrietta et al. (2022); González-Jácome (2022)"
+  />
+  <text x="175" y="608" class="node-label small">Identidad</text>
+  <text x="175" y="618" class="node-label small">Cultural/Gastr.</text>
+
+  <circle cx="310" cy="617" r="27" fill="#ea6e0a88" stroke="#fb923c" stroke-width="1.2" class="node-circle"
+    data-title="Soberanía Alimentaria Comunitaria"
+    data-info="Las comunidades cocoteras de Colima expresan su soberanía alimentaria a través del control sobre sus semillas, prácticas de cultivo y mercados locales. La diversificación agroecológica fortalece la soberanía alimentaria de las familias productoras."
+    data-cite="Guzmán Luna et al. (2022); Rosado-May et al. (2025); Soto-Pinto et al. (2022)"
+  />
+  <text x="310" y="613" class="node-label small">Soberanía</text>
+  <text x="310" y="623" class="node-label small">Alimentaria</text>
+
+  <circle cx="270" cy="455" r="25" fill="#b91c1c55" stroke="#f87171" stroke-width="1.2" class="node-circle"
+    data-title="⚠ Envejecimiento y Migración Rural"
+    data-info="PROBLEMÁTICA: La mayoría de las plantaciones cocoteras son de explotación familiar y tanto las palmas como sus productores envejecen. La falta de interés o de oportunidades para los jóvenes genera emigración del campo, poniendo en riesgo la continuidad del cultivo."
+    data-cite="Redalyc (2022); Sustainable Coconut Partnership (2023)"
+  />
+  <text x="270" y="451" class="node-label small" style="fill:#fca5a5">⚠ Envejecim.</text>
+  <text x="270" y="461" class="node-label small" style="fill:#fca5a5">Migración</text>
+
+  <!-- ── COMPONENT 4: POLÍTICA E INSTITUCIONES ── -->
+  <circle cx="1100" cy="200" r="46" fill="url(#gPol)" class="node-circle"
+    data-title="4. Política e Instituciones"
+    data-info="Abarca políticas agrarias nacionales y estatales, marcos regulatorios, programas de apoyo gubernamental, SAGARPA/SADER, Comité Nacional del Sistema-Producto Coco, y el contexto institucional que condiciona la adopción de prácticas agroecológicas en Colima."
+    data-cite="Redalyc (2022); Frontiers (2025); FAO TAPE (2024)"
+  />
+  <text x="1100" y="194" class="node-label" style="font-size:8.5px">4. Política e</text>
+  <text x="1100" y="206" class="node-label" style="font-size:8.5px">Instituciones</text>
+
+  <!-- POL sub-nodes -->
+  <circle cx="1220" cy="90" r="27" fill="#1d4ed888" stroke="#60a5fa" stroke-width="1.2" class="node-circle"
+    data-title="Políticas Agrarias Nacionales/Estatales"
+    data-info="Los programas de apoyo gubernamental (PROAGRO, Sembrando Vida) condicionan las prácticas productivas. La falta de créditos, apoyos y maquinaria se identifica como debilidad estructural del sector cocotero mexicano."
+    data-cite="Redalyc (2022); FAO TAPE (2024)"
+  />
+  <text x="1220" y="86" class="node-label small">Políticas</text>
+  <text x="1220" y="96" class="node-label small">Agrarias</text>
+
+  <circle cx="1230" cy="200" r="26" fill="#1d4ed888" stroke="#60a5fa" stroke-width="1.2" class="node-circle"
+    data-title="SADER y Sistema-Producto Coco"
+    data-info="El Comité Nacional del Sistema-Producto Coco articula la cadena de valor. La SADER coordina programas de extensionismo y sanidad vegetal. El fortalecimiento institucional es clave para la transición agroecológica."
+    data-cite="Frontiers (2025); FAO TAPE+ (2024)"
+  />
+  <text x="1230" y="196" class="node-label small">SADER /</text>
+  <text x="1230" y="206" class="node-label small">Sis-Prod Coco</text>
+
+  <circle cx="1195" cy="305" r="27" fill="#1d4ed888" stroke="#60a5fa" stroke-width="1.2" class="node-circle"
+    data-title="Extensionismo y Capacitación"
+    data-info="Los programas de extensión agrícola son instrumentos clave para la transición agroecológica. Se requieren enfoques participativos que integren el conocimiento local de los productores cocoteros con la innovación técnica."
+    data-cite="Frontiers (2025); Bicksler et al. (2023)"
+  />
+  <text x="1195" y="301" class="node-label small">Extensionismo</text>
+  <text x="1195" y="311" class="node-label small">Capacitación</text>
+
+  <circle cx="1010" cy="95" r="27" fill="#1d4ed888" stroke="#60a5fa" stroke-width="1.2" class="node-circle"
+    data-title="Marco Regulatorio Fitosanitario"
+    data-info="La normatividad fitosanitaria regula el manejo de plagas (picudo negro) y enfermedades. El marco regulatorio determina qué prácticas agroecológicas son viables y apoyadas institucionalmente en Colima."
+    data-cite="Universidad de Colima (2023); Vasumathy et al. (2024)"
+  />
+  <text x="1010" y="91" class="node-label small">Marco</text>
+  <text x="1010" y="101" class="node-label small">Fitosanitario</text>
+
+  <circle cx="1105" cy="68" r="25" fill="#b91c1c55" stroke="#f87171" stroke-width="1.2" class="node-circle"
+    data-title="⚠ Falta de Programas de Apoyo"
+    data-info="PROBLEMÁTICA: La falta de créditos, apoyos gubernamentales, maquinaria e infraestructura son las debilidades más importantes percibidas por los productores cocoteros. La ausencia de políticas diferenciadas para el sector limita la adopción de prácticas agroecológicas."
+    data-cite="Redalyc (2022); Tridge (2021)"
+  />
+  <text x="1105" y="64" class="node-label small" style="fill:#fca5a5">⚠ Falta</text>
+  <text x="1105" y="74" class="node-label small" style="fill:#fca5a5">Apoyo Inst.</text>
+
+  <!-- ── COMPONENT 3: MERCADO Y ECONOMÍA ── -->
+  <circle cx="1100" cy="500" r="46" fill="url(#gMer)" class="node-circle"
+    data-title="3. Mercado y Economía"
+    data-info="Analiza precios, cadenas de valor, ingresos de productores, acceso a mercados locales e internacionales, volatilidad de precios de copra y agua de coco, y la economía circular del cocotero en Colima. Incluye la dinámica de pequeños productores familiares."
+    data-cite="Frontiers (2023); Tridge (2021); Redalyc (2022)"
+  />
+  <text x="1100" y="494" class="node-label" style="font-size:8.5px">3. Mercado</text>
+  <text x="1100" y="506" class="node-label" style="font-size:8.5px">y Economía</text>
+
+  <!-- MER sub-nodes -->
+  <circle cx="1225" cy="440" r="27" fill="#ca8a0488" stroke="#facc15" stroke-width="1.2" class="node-circle"
+    data-title="Precios y Volatilidad de Mercado"
+    data-info="En 2021, el precio de la pulpa de coco en Colima fue de 34 pesos/kg, el primero 'estable' en años. La volatilidad de precios de copra y coco es una problemática estructural que afecta los ingresos de pequeños productores de Colima y Guerrero."
+    data-cite="Tridge/Inforural (2021); Frontiers (2023)"
+  />
+  <text x="1225" y="436" class="node-label small">Precios /</text>
+  <text x="1225" y="446" class="node-label small">Volatilidad</text>
+
+  <circle cx="1225" cy="560" r="26" fill="#ca8a0488" stroke="#facc15" stroke-width="1.2" class="node-circle"
+    data-title="Agroindustria e Innovación de Productos"
+    data-info="La cadena agroindustrial del cocotero genera aceite virgen, agua, harina y subproductos de alto valor. México produce 179 mil toneladas CE de coco anuales. La innovación agroindustrial diversifica ingresos y añade valor a la producción de Colima."
+    data-cite="Frontiers (2023); Padilla et al. (2023)"
+  />
+  <text x="1225" y="556" class="node-label small">Agro-</text>
+  <text x="1225" y="566" class="node-label small">industria</text>
+
+  <circle cx="1120" cy="622" r="27" fill="#ca8a0488" stroke="#facc15" stroke-width="1.2" class="node-circle"
+    data-title="Acceso a Crédito y Financiamiento"
+    data-info="El acceso limitado a crédito e instrumentos financieros es una restricción crítica para la transición agroecológica. Los pequeños productores cocoteros tienen baja cobertura de seguros agrícolas y escasa vinculación con servicios financieros formales."
+    data-cite="Frontiers/TAPE Ghana (2026); Redalyc (2022)"
+  />
+  <text x="1120" y="618" class="node-label small">Crédito /</text>
+  <text x="1120" y="628" class="node-label small">Financiamiento</text>
+
+  <circle cx="990" cy="617" r="27" fill="#ca8a0488" stroke="#facc15" stroke-width="1.2" class="node-circle"
+    data-title="Comercialización y Cadena de Valor"
+    data-info="La falta de mercado para el producto y de una cadena de comercialización integrada debilita las ventas. La dependencia de intermediarios reduce el ingreso neto de los productores. Se requiere fortalecimiento de organizaciones de productores cocoteros."
+    data-cite="Redalyc (2022); Conservation Strategy Fund (2024)"
+  />
+  <text x="990" y="613" class="node-label small">Comercializ.</text>
+  <text x="990" y="623" class="node-label small">Cadena Valor</text>
+
+  <circle cx="1050" cy="435" r="25" fill="#b91c1c55" stroke="#f87171" stroke-width="1.2" class="node-circle"
+    data-title="⚠ Caída de Precios y Competencia"
+    data-info="PROBLEMÁTICA: La caída internacional del precio del coco y la competencia de importaciones de Guerrero y Tabasco afectan a los productores de Colima. La falta de integración de la cadena comercial genera dependencia y vulnerabilidad económica."
+    data-cite="Tridge (2021); Redalyc (2022)"
+  />
+  <text x="1050" y="431" class="node-label small" style="fill:#fca5a5">⚠ Caída</text>
+  <text x="1050" y="441" class="node-label small" style="fill:#fca5a5">Precios</text>
+
+  <!-- ── COMPONENT 5: TECNOLOGÍA E INNOVACIÓN ── -->
+  <circle cx="650" cy="560" r="46" fill="url(#gTec)" class="node-circle"
+    data-title="5. Tecnología, Innovación y Cadena de Suministro"
+    data-info="Comprende tecnologías de agricultura de precisión, drones, IA, biofertilizantes, manejo integrado de plagas, mejoramiento genético de variedades de cocotero resistentes, y la cadena de suministro sostenible. Incluye la vigilancia tecnológica del sector."
+    data-cite="Frontiers (2023); Gorthi et al. (2025); Congreso Universidad (2024)"
+  />
+  <text x="650" y="554" class="node-label" style="font-size:8px">5. Tecnología</text>
+  <text x="650" y="566" class="node-label" style="font-size:8px">e Innovación</text>
+
+  <!-- TEC sub-nodes -->
+  <circle cx="510" cy="647" r="27" fill="#a21caf88" stroke="#e879f9" stroke-width="1.2" class="node-circle"
+    data-title="Biofertilizantes y Manejo Orgánico"
+    data-info="La coinoculación de cepas bacterianas con hongos micorrízicos permite sustituir el 75% del fertilizante orgánico en el cocotero. Los biofertilizantes reducen costos, mejoran la salud del suelo y disminuyen la dependencia de insumos externos."
+    data-cite="Congreso Universidad (2024); Patra & Dash (2021)"
+  />
+  <text x="510" y="643" class="node-label small">Biofertilizantes</text>
+  <text x="510" y="653" class="node-label small">Org. Manejo</text>
+
+  <circle cx="650" cy="662" r="26" fill="#a21caf88" stroke="#e879f9" stroke-width="1.2" class="node-circle"
+    data-title="Mejoramiento Genético y Variedades"
+    data-info="El desarrollo de variedades resistentes al picudo negro y al cambio climático es prioritario. La prospectiva evalúa si las áreas actuales de palma de coco en Colima seguirán siendo climáticamente adecuadas en el futuro."
+    data-cite="Universidad de Colima (2023); Redalyc (2022)"
+  />
+  <text x="650" y="658" class="node-label small">Mejoramiento</text>
+  <text x="650" y="668" class="node-label small">Genético</text>
+
+  <circle cx="795" cy="647" r="27" fill="#a21caf88" stroke="#e879f9" stroke-width="1.2" class="node-circle"
+    data-title="Agricultura de Precisión y Digitalización"
+    data-info="Drones, sensores, IA y Big Data permiten monitoreo de cultivos, detección de plagas y optimización del riego en cocotales. El riego de precisión puede reducir el consumo de agua 30-50% en cultivos frutales sin afectar rendimientos."
+    data-cite="Gorthi et al. (2025); UAG Media Hub (2025)"
+  />
+  <text x="795" y="643" class="node-label small">Agricultura</text>
+  <text x="795" y="653" class="node-label small">Precisión</text>
+
+  <circle cx="870" cy="592" r="27" fill="#a21caf88" stroke="#e879f9" stroke-width="1.2" class="node-circle"
+    data-title="Cadena de Suministro Sostenible"
+    data-info="La transparencia en la cadena de suministro y los programas de rejuvenecimiento de plantaciones son esenciales para la sostenibilidad del sector cocotero. La trazabilidad y certificación agroecológica añaden valor de mercado."
+    data-cite="Springer (2025); Conservation Strategy Fund (2024); Frontiers (2023)"
+  />
+  <text x="870" y="588" class="node-label small">Cadena</text>
+  <text x="870" y="598" class="node-label small">Suministro</text>
+
+  <!-- ── METHOD NODES ── -->
+  <ellipse cx="440" cy="340" rx="42" ry="28" fill="url(#gMet)" class="node-circle"
+    data-title="Etnografía como Método"
+    data-info="La etnografía permite documentar conocimientos tradicionales, prácticas de manejo, saberes locales y dinámicas socioculturales de los productores cocoteros de Colima. Incluye observación participante, entrevistas semiestructuradas y diarios de campo en múltiples comunidades del estado."
+    data-cite="Soto-Pinto et al. (2022); Rosado-May et al. (2025); González-Jácome (2022)"
+  />
+  <text x="440" y="337" class="node-label" style="font-size:7.5px;fill:#1e293b">Etnografía</text>
+  <text x="440" y="347" class="node-label" style="font-size:7px;fill:#1e293b">(Método)</text>
+
+  <ellipse cx="862" cy="340" rx="42" ry="28" fill="url(#gMet)" class="node-circle"
+    data-title="TAPE-FAO: Evaluación Agroecológica"
+    data-info="La Herramienta para la Evaluación del Desempeño Agroecológico (TAPE) de la FAO mide el desempeño multidimensional de los sistemas agroecológicos. Implementada en 58 países y 12,000 fincas, evalúa gobernanza, economía, salud y nutrición, sociedad y cultura, y ambiente. Permite medir la transición agroecológica del cocotero en Colima."
+    data-cite="FAO TAPE (2021); Merbold et al. (2025); Frontiers Ghana (2026)"
+  />
+  <text x="862" y="337" class="node-label" style="font-size:7.5px;fill:#1e293b">TAPE-FAO</text>
+  <text x="862" y="347" class="node-label" style="font-size:7px;fill:#1e293b">(Medición)</text>
+
+  <!-- Citation mini-labels on edges (key references) -->
+  <text x="390" y="215" class="section-label" style="font-size:7px;fill:#4ade8088">Altieri &amp; Nicholls (2022)</text>
+  <text x="780" y="215" class="section-label" style="font-size:7px;fill:#60a5fa88">FAO TAPE (2021)</text>
+  <text x="350" y="460" class="section-label" style="font-size:7px;fill:#fb923c88">González-Jácome (2022)</text>
+  <text x="840" y="460" class="section-label" style="font-size:7px;fill:#facc1588">Frontiers (2023)</text>
+  <text x="590" y="480" class="section-label" style="font-size:7px;fill:#e879f988">Gorthi et al. (2025)</text>
+  <text x="590" y="225" class="section-label" style="font-size:7px;fill:#f8717188">FAO, FIDA (2023)</text>
+
+</svg>
+</div>
+
+<!-- ── REFERENCES ── -->
+<div class="references">
+  <h2>Referencias Bibliográficas (APA 7ª edición)</h2>
+
+  <p><strong>[1]</strong> Altieri, M. A., & Nicholls, C. I. (2022). Agroecology and the emergence of a post COVID-19 agriculture. <em>Agroecology and Sustainable Food Systems, 46</em>(1), 1–4. https://doi.org/10.1080/21683565.2021.2004042</p>
+
+  <p><strong>[2]</strong> Bandyopadhyay, A., Ghosh, D. K., Biswas, B., Parameswarappa, M. H., & Timsina, J. (2021). Fertigation effects on productivity, and soil and plant nutrition of coconut (<em>Cocos nucifera</em> L.) in the Eastern Indo-Gangetic Plains of South Asia. <em>International Journal of Fruit Science, 19</em>(1), 57–74. https://doi.org/10.1080/15538362.2019.1568722</p>
+
+  <p><strong>[3]</strong> Bicksler, A., Dung, L., Haden-Chomphosy, W., Lutringer-Berkowitz, C., & Bharat, R. (2023). Agroecology and sustainable development goals: Pathways to transformation. <em>Frontiers in Sustainable Food Systems, 7</em>, 1097559. https://doi.org/10.3389/fsufs.2023.1097559</p>
+
+  <p><strong>[4]</strong> Conservation Strategy Fund. (2024). <em>Stakeholder mapping along the coconut supply chain</em>. CSF & The Crop Trust. https://www.conservation-strategy.org/project/stakeholder-mapping-along-coconut-supply-chain</p>
+
+  <p><strong>[5]</strong> FAO. (2021). <em>Tool for Agroecology Performance Evaluation (TAPE): Process of development and guidelines for application</em>. Food and Agriculture Organization of the United Nations. https://www.fao.org/agroecology/database/en/</p>
+
+  <p><strong>[6]</strong> FAO, FIDA, OMS, PMA, & UNICEF. (2023). <em>El estado de la seguridad alimentaria y la nutrición en el mundo 2023</em>. FAO. https://doi.org/10.4060/cc3017es</p>
+
+  <p><strong>[7]</strong> Frontiers in Sustainable Food Systems. (2026). Evaluating agroecological practices using the FAO TAPE: A case study of the Lake Bosomtwe Biosphere Reserve, Ghana. <em>Frontiers in Sustainable Food Systems, 10</em>, 1665695. https://doi.org/10.3389/fsufs.2026.1665695</p>
+
+  <p><strong>[8]</strong> González-Jácome, A. (2022). <em>Traditional Mexican agriculture: A basis for sustainable agroecological systems</em>. Routledge/CRC Press. https://doi.org/10.1201/9781003197553</p>
+
+  <p><strong>[9]</strong> Gorthi, S., et al. (2025). Precision irrigation in fruit tree crops: Advances and prospects. <em>Agricultural Water Management, 305</em>, 109012. [Referenciado en UAG Media Hub, 2025]</p>
+
+  <p><strong>[10]</strong> Guzmán Luna, G., Anderzén, J., Méndez, V. E., Fernandez, M., & Bacon, C. M. (2022). Food sovereignty, agroecological diversification, and food security in coffee-farming communities of southern Mexico. <em>Elementa: Science of the Anthropocene, 10</em>(1), 00040. https://doi.org/10.1525/elementa.2021.00040</p>
+
+  <p><strong>[11]</strong> Hebbar, K. B., Neethu, P., Sukumar, P. A., Sujithra, M., Santhosh, A., Ramesh, S. V., & Prasad, P. V. V. (2022). Understanding physiology and impacts of high temperature stress on the progamic phase of coconut (<em>Cocos nucifera</em> L.). <em>Plants, 9</em>(12), 1651. https://doi.org/10.3390/plants9121651</p>
+
+  <p><strong>[12]</strong> Henrietta, H. M., Kalaiyarasi, K., & Raj, A. S. (2022). Coconut tree (<em>Cocos nucifera</em>) products: A review of global cultivation and its benefits. <em>Journal of Sustainable Environmental Management, 1</em>(2), 257–264.</p>
+
+  <p><strong>[13]</strong> Malhi, G. S., Kaur, M., & Kaushik, P. (2021). Impact of climate change on agriculture and its mitigation strategies: A review. <em>Sustainability, 13</em>(3), 1318. https://doi.org/10.3390/su13031318</p>
+
+  <p><strong>[14]</strong> Merbold, L., et al. (2025). The potential of the Tool for Agroecological Performance Evaluation (TAPE) to estimate greenhouse gas emissions. <em>Frontiers in Sustainable Food Systems, 9</em>, 1717931. https://doi.org/10.3389/fsufs.2025.1717931</p>
+
+  <p><strong>[15]</strong> Padilla, V., Zartha, J., & Solarte, M. (2023). Innovations and trends in the coconut agroindustry supply chain: A technological surveillance and foresight analysis. <em>Frontiers in Sustainable Food Systems, 7</em>, 1048450. https://doi.org/10.3389/fsufs.2023.1048450</p>
+
+  <p><strong>[16]</strong> Panda, N. K., Sarangi, S. K., Das, H. K., & Kar, M. R. (2021). Role of coconut (<em>Cocos nucifera</em>) based agroforestry system in coastal Odisha. <em>Journal of Pharmacognosy and Phytochemistry, 9</em>, 1742–1745.</p>
+
+  <p><strong>[17]</strong> Patra, S. K., & Dash, M. (2021). Advances in integrated nutrient management for coconut cultivation. <em>Journal of Plant Nutrition, 44</em>(5), 622–637. https://doi.org/10.1080/01904167.2020.1845407</p>
+
+  <p><strong>[18]</strong> Redalyc. (2022). Prospectiva de la producción de coco en Yucatán, México. <em>Revista Mexicana de Ciencias Agrícolas, 13</em>(2). https://www.redalyc.org/journal/102/10266174038/html/</p>
+
+  <p><strong>[19]</strong> Rosado-May, F. J., Tec Tun, J. M., Cuevas-Albarrán, V. B., & Ramírez-Silva, J. H. (2025). Constructing an Indigenous knowledge approach to agroecology and regenerative agriculture: The case of Yucatec Maya. <em>Elementa: Science of the Anthropocene, 13</em>(1), 00121. https://doi.org/10.1525/elementa.2023.00121</p>
+
+  <p><strong>[20]</strong> Soto-Pinto, L., Colmenares, S. E., Kanter, M. B., Cruz, A. L., Lugo, E. E., Hernández, B. H., & Jiménez-Soto, E. (2022). Contributions of agroforestry systems to food provisioning of peasant households: Conflicts and synergies in Chiapas, Mexico. <em>Frontiers in Sustainable Food Systems, 5</em>, 756611. https://doi.org/10.3389/fsufs.2021.756611</p>
+
+  <p><strong>[21]</strong> Springer Nature. (2024). Leveraging agroforestry principles for nature-based climate-smart solutions for coconut cultivation. In <em>Handbook of Climate Change and Agroecosystems</em>. Springer. https://doi.org/10.1007/978-3-031-34967-6_166</p>
+
+  <p><strong>[22]</strong> Springer, E. D. S. (2025). Exploring the dynamics of supply chain sustainability and resilience in the coconut agriculture: The case of Indragiri Hilir in Indonesia. <em>Environment, Development and Sustainability</em>. https://doi.org/10.1007/s10668-025-06756-6</p>
+
+  <p><strong>[23]</strong> Universidad de Colima. (2023). <em>Investigación sobre el futuro del cultivo de palma de coco ante el cambio climático y el picudo negro en el Pacífico Centro de México</em>. Boletín de prensa. https://www.ucol.mx/noticias/nota_12995.htm</p>
+
+  <p><strong>[24]</strong> Vasumathy, S., Bhat, A., & Thomas, R. (2024). Pest and disease management in coconut: Challenges and biotechnological approaches. <em>Frontiers in Plant Science, 15</em>, 1354876. https://doi.org/10.3389/fpls.2024.1354876</p>
+</div>
+
+<!-- ── SCI-DRAW PROMPT ── -->
+<div class="prompt-box">
+  <h2>🎨 Prompt para Imagen en Sci-Draw (2000 caracteres)</h2>
+  <pre>
+Draw a scientific systems-thinking node diagram for a multicenter study on "Agroecological Practices of Coconut Palm (Cocos nucifera L.) and Food Security in Colima, Mexico."
+
+LAYOUT: Circular radial network. Central node (large hexagon, lime green): "Prácticas Agroecológicas del Cocotero." Connected by bold arrows to: (1) top circle in red: "Seguridad Alimentaria" [4 pillars: Disponibilidad, Acceso, Utilización, Estabilidad]. Five main component ovals surround center in a pentagon:
+
+[TOP-LEFT, green]: "1. Biofísico y Ambiental" — sub-nodes: Salud Suelo, Biodiversidad, Sistemas Agroforestales, Cambio Climático, Recursos Hídricos. Red warning node: Picudo Negro ⚠.
+
+[BOTTOM-LEFT, orange]: "2. Sociocultural y Demográfico" — sub-nodes: Conocimiento Tradicional, Género, Identidad Cultural, Soberanía Alimentaria. Red warning: Envejecimiento/Migración ⚠.
+
+[TOP-RIGHT, blue]: "4. Política e Instituciones" — sub-nodes: Políticas Agrarias, SADER/Sis-Producto, Extensionismo, Marco Fitosanitario. Red warning: Falta Apoyo ⚠.
+
+[BOTTOM-RIGHT, yellow]: "3. Mercado y Economía" — sub-nodes: Precios/Volatilidad, Agroindustria, Crédito, Cadena de Valor. Red warning: Caída Precios ⚠.
+
+[BOTTOM-CENTER, purple]: "5. Tecnología e Innovación" — sub-nodes: Biofertilizantes, Mejoramiento Genético, Agricultura Precisión, Cadena Suministro.
+
+TWO METHOD NODES (gray ellipses) flanking center: "Etnografía" (left) and "TAPE-FAO" (right), connected with dashed lines.
+
+STYLE: Dark background (#0b1a0e), organic hand-drawn scientific illustration, thick colored arrows between nodes showing systemic feedbacks, dashed red arrows for threats/problems, small citation tags near each node (e.g., "Altieri & Nicholls, 2022"), legend box bottom-right, title banner top. Botanical coconut palm watermark behind network. Font: clean sans-serif with LaTeX-style italic for species name.
+  </pre>
+</div>
+
+<footer>
+  Diagrama de Pensamiento Sistémico · Agroecología del Cocotero · Colima, México · Elaborado con base en literatura 2021–2026 · TAPE-FAO + Etnografía
+</footer>
+
+<!-- ── TOOLTIP LOGIC ── -->
+<div id="tooltip"></div>
+
+<script>
+  const tooltip = document.getElementById('tooltip');
+  const nodes = document.querySelectorAll('.node-circle');
+
+  nodes.forEach(node => {
+    node.addEventListener('mouseenter', (e) => {
+      const title = node.getAttribute('data-title');
+      const info = node.getAttribute('data-info');
+      const cite = node.getAttribute('data-cite');
+      tooltip.innerHTML = `<strong>${title}</strong>${info}<cite>📚 ${cite}</cite>`;
+      tooltip.classList.add('show');
+    });
+
+    node.addEventListener('mousemove', (e) => {
+      const x = e.clientX + 16;
+      const y = e.clientY - 10;
+      const tw = tooltip.offsetWidth;
+      const winW = window.innerWidth;
+      tooltip.style.left = (x + tw > winW ? x - tw - 32 : x) + 'px';
+      tooltip.style.top = y + 'px';
+    });
+
+    node.addEventListener('mouseleave', () => {
+      tooltip.classList.remove('show');
+    });
+
+    node.addEventListener('click', () => {
+      const title = node.getAttribute('data-title');
+      const info = node.getAttribute('data-info');
+      const cite = node.getAttribute('data-cite');
+      alert(`${title}\n\n${info}\n\n📚 ${cite}`);
+    });
+  });
+</script>
+
+</body>
+</html>
